@@ -1,0 +1,56 @@
+module: "Séance 2 : Architecture Transformer"
+questions:
+  - id: "S2-Q1"
+    question: "Quelle est la formule de la scaled dot-product attention ?"
+    options:
+      - "a) Attention(Q, K, V) = softmax(Q K^T) V"
+      - "b) Attention(Q, K, V) = softmax(Q K^T / √d_k) V"
+      - "c) Attention(Q, K, V) = softmax(Q^T K / d_k) V"
+      - "d) Attention(Q, K, V) = softmax(Q K^T) V / √d_k"
+    answer: "b"
+    explanation: "La formule correcte est Attention(Q, K, V) = softmax(Q K^T / √d_k) V. Le scaling par √d_k empêche les scores d'être trop grands quand la dimension d_k est élevée, ce qui saturerait le softmax et rendrait les gradients très faibles."
+    difficulty: "facile"
+
+  - id: "S2-Q2"
+    question: "Dans l'attention multi-têtes, si d_model = 512 et h = 8 têtes, quelle est la dimension de chaque sous-espace de tête (d_k) ?"
+    options:
+      - "a) d_k = 512"
+      - "b) d_k = 8"
+      - "c) d_k = 64"
+      - "d) d_k = 128"
+    answer: "c"
+    explanation: "Chaque tête travaille dans un sous-espace de dimension d_k = d_model / h = 512 / 8 = 64. Les têtes calculent l'attention en parallèle, leurs sorties sont concaténées, puis projetées linéairement pour retrouver la dimension d_model."
+    difficulty: "facile"
+
+  - id: "S2-Q3"
+    question: "Quelle est la forme du masque causal (look-ahead mask) utilisé dans l'attention du décodeur, et quel est son rôle ?"
+    options:
+      - "a) Une matrice triangulaire inférieure qui empêche chaque token d'accéder aux tokens futurs"
+      - "b) Une matrice diagonale qui permet à chaque token de ne s'attendre qu'à lui-même"
+      - "c) Une matrice triangulaire supérieure qui masque les tokens passés"
+      - "d) Un masque aléatoire appliqué pendant l'entraînement pour régulariser"
+    answer: "a"
+    explanation: "Le masque causal est une matrice triangulaire inférieure (avec des 0 sur la diagonale et au-dessus, ou −∞ sur la triangulaire supérieure dans le softmax). Il garantit que la prédiction à la position i ne peut dépendre que des positions 1 à i, pas des tokens futurs. C'est essentiel pour l'inférence auto-régressive."
+    difficulty: "moyen"
+
+  - id: "S2-Q4"
+    question: "Quelle est la dimension intérieure du FFN (Feed-Forward Network) dans l'architecture Transformer de base (Vaswani et al. 2017), et quel est son rôle ?"
+    options:
+      - "a) Dimension intérieure = 512, elle sert à réduire la dimension des représentations"
+      - "b) Dimension intérieure = 2048, elle projette les représentations dans un espace plus grand avant de les ramener à d_model, ajoutant de la non-linéarité"
+      - "c) Dimension intérieure = 1024, elle sert uniquement à la classification finale"
+      - "d) Dimension intérieure = 4096, elle double simplement la dimension"
+    answer: "b"
+    explanation: "Le FFN est un MLP à deux couches : d_model → 4×d_model (2048 pour d_model=512) → d_model, avec ReLU entre les deux. Cette expansion suivie de contraction, appliquée à chaque position indépendamment, ajoute des transformations non-linéaires qui enrichissent les représentations."
+    difficulty: "moyen"
+
+  - id: "S2-Q5"
+    question: "Dans l'architecture encodeur-décodeur du Transformer original, comment le décodeur accède-t-il aux informations de l'entrée (source) ?"
+    options:
+      - "a) Il reçoit directement les embeddings de la source en entrée"
+      - "b) Via la couche d'attention croisée (cross-attention), où les requêtes (Q) viennent du décodeur et les clés/valeurs (K, V) viennent de l'encodeur"
+      - "c) Via un vecteur de contexte unique produit par l'encodeur, comme dans les encodeurs-décodeurs RNN"
+      - "d) L'encodeur et le décodeur partagent les mêmes poids"
+    answer: "b"
+    explanation: "La cross-attention est le mécanisme qui permet au décodeur de se concentrer sur les tokens pertinents de la source. Les requêtes (Q) proviennent de la sortie du décodeur (via self-attention), tandis que les clés (K) et valeurs (V) sont tirées de la sortie finale de l'encodeur."
+    difficulty: "difficile"

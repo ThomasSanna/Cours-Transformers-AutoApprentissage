@@ -1,0 +1,56 @@
+module: "Séance 4 : Entraînement"
+questions:
+  - id: "S4-Q1"
+    question: "Comment évolue le learning rate dans le Noam schedule (ou Transformer schedule) ?"
+    options:
+      - "a) Il diminue linéairement depuis une valeur initiale jusqu'à zéro"
+      - "b) Il augmente linéairement pendant une phase de warmup, puis décroît proportionnellement à l'inverse de la racine carrée du pas"
+      - "c) Il suit une fonction cosinus avec une décroissance périodique"
+      - "d) Il reste constant tout au long de l'entraînement"
+    answer: "b"
+    explanation: "Le Noam schedule a deux phases : (1) warmup linéaire : le LR croît de 0 à une valeur maximale pendant les premiers steps, stabilisant l'entraînement des poids fraîchement initialisés ; (2) decay : le LR décroît comme 1/√(step), permettant une convergence fine. La formule est : LR = d_model^{-0.5} × min(step^{-0.5}, step × warmup_steps^{-1.5})."
+    difficulty: "moyen"
+
+  - id: "S4-Q2"
+    question: "Quelle est la différence principale entre AdamW et Adam standard ?"
+    options:
+      - "a) AdamW utilise un momentum différent de Adam"
+      - "b) AdamW applique le weight decay séparément de la mise à jour adaptative du gradient, contrairement à Adam qui le combine avec le terme de régularisation L2"
+      - "c) AdamW a un taux d'apprentissage plus élevé qu'Adam"
+      - "d) AdamW utilise une moyenne mobile des gradients au carré différente"
+    answer: "b"
+    explanation: "Dans Adam standard, le weight decay est implémenté comme une régularisation L2 et est donc affecté par les moments adaptatifs. AdamW découple le weight decay de la mise à jour basée sur le gradient : w_{t+1} = w_t - η(m_t/√v_t + λ w_t). Cela améliore la généralisation et est désormais la norme pour entraîner les Transformers."
+    difficulty: "difficile"
+
+  - id: "S4-Q3"
+    question: "Quel est l'effet du label smoothing sur la distribution cible lors de l'entraînement ?"
+    options:
+      - "a) Il remplace les labels one-hot par une distribution uniforme entre toutes les classes"
+      - "b) Il réduit la confiance du modèle en remplaçant le label 1 par 1 - ε et en distribuant ε uniformément sur les autres classes"
+      - "c) Il duplique les labels pour augmenter artificiellement la taille du jeu de données"
+      - "d) Il modifie les labels en fonction des prédictions du modèle"
+    answer: "b"
+    explanation: "Avec label smoothing, la cible pour la classe correcte passe de 1 à 1 - ε, et les ε sont répartis uniformément sur toutes les autres classes (y_compte tenu = (1-ε)δ_{y, vrai} + ε/V). Cela empêche le modèle d'être trop confiant (pénalité nulle seulement quand p ≈ 1 - ε, pas quand p = 1) et améliore la généralisation."
+    difficulty: "moyen"
+
+  - id: "S4-Q4"
+    question: "Pourquoi l'initialisation de Xavier (Glorot) est-elle adaptée aux fonctions d'activation sigmoid/tanh mais pas à ReLU ?"
+    options:
+      - "a) Parce que Xavier initialise les poids trop grands pour ReLU, causant des activations explosives"
+      - "b) Parce que Xavier suppose une activation linéaire et une variance égale en entrée et sortie ; ReLU annule la moitié des activations, ce qui réduit la variance, d'où le besoin de Kaiming (He) qui compense ce facteur"
+      - "c) Parce que Xavier utilise une distribution uniforme et ReLU nécessite une distribution normale"
+      - "d) Il n'y a pas de différence, Xavier fonctionne aussi bien avec ReLU"
+    answer: "b"
+    explanation: "Xavier initialise les poids avec Var(w) = 2/(d_in + d_out), ce qui maintient la variance des activations constante. Mais ReLU met à zéro la moitié des neurones, divisant la variance par 2. Kaiming (He) compense : Var(w) = 2/d_in, garantissant que la variance reste stable à travers les couches ReLU."
+    difficulty: "difficile"
+
+  - id: "S4-Q5"
+    question: "Que mesure la perplexité (perplexity) dans un modèle de langue, et comment interprète-t-on une perplexité de 10 ?"
+    options:
+      - "a) C'est l'inverse de la probabilité moyenne du corpus ; une perplexité de 10 signifie que le modèle hésite en moyenne entre 10 tokens équiprobables à chaque position"
+      - "b) C'est le logarithme de la vraisemblance ; une perplexité de 10 indique que 10% des prédictions sont fausses"
+      - "c) C'est le nombre de tokens mal prédits dans le corpus"
+      - "d) C'est la probabilité moyenne du prochain token ; une perplexité de 10 signifie que le modèle est précis à 90%"
+    answer: "a"
+    explanation: "La perplexité est définie comme PP = exp(-1/N ∑ log p(w_i | contexte)) = 2^{H(p)}. C'est l'exponentielle de l'entropie croisée moyenne. Une perplexité de 10 signifie que le modèle est aussi 'confus' que s'il devait choisir uniformément entre 10 tokens possibles à chaque pas. Plus la perplexité est basse, mieux le modèle prédit."
+    difficulty: "facile"

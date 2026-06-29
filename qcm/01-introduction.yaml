@@ -1,0 +1,56 @@
+module: "Séance 1 : Des RNNs à l'Attention"
+questions:
+  - id: "S1-Q1"
+    question: "Quelle est la cause principale du vanishing gradient dans les RNNs classiques ?"
+    options:
+      - "a) L'utilisation de fonctions d'activation ReLU"
+      - "b) La multiplication répétée de la matrice des poids par le gradient lors de la rétropropagation à travers le temps"
+      - "c) Le manque de données d'entraînement"
+      - "d) La taille trop petite du vocabulaire"
+    answer: "b"
+    explanation: "Dans un RNN, le gradient est multiplié par la même matrice de poids à chaque pas de temps. Si les valeurs propres de cette matrice sont inférieures à 1, le gradient décroît exponentiellement, rendant l'apprentissage des dépendances longues impossible."
+    difficulty: "facile"
+
+  - id: "S1-Q2"
+    question: "Quelle porte d'un LSTM contrôle l'effacement de la mémoire cellulaire ?"
+    options:
+      - "a) La porte d'entrée (input gate)"
+      - "b) La porte de sortie (output gate)"
+      - "c) La porte d'oubli (forget gate)"
+      - "d) La porte de mise à jour (update gate)"
+    answer: "c"
+    explanation: "La porte d'oubli (forget gate) détermine quelles informations de l'état cellulaire précédent doivent être conservées ou effacées, via un sigmoid suivi d'une multiplication élément par élément."
+    difficulty: "facile"
+
+  - id: "S1-Q3"
+    question: "Dans l'attention de Bahdanau, comment calcule-t-on le score d'alignement entre le vecteur caché du décodeur et un vecteur caché de l'encodeur ?"
+    options:
+      - "a) Produit scalaire entre les deux vecteurs"
+      - "b) Addition d'un vecteur de poids entraînable, suivie de tanh et d'un produit scalaire avec un vecteur de contexte entraînable"
+      - "c) Concaténation suivie d'une couche linéaire"
+      - "d) Distance cosinus entre les deux vecteurs"
+    answer: "b"
+    explanation: "Le score d'alignement de Bahdanau (attention additive) est : e_ij = v^T tanh(W_a s_{i-1} + U_a h_j). C'est une couche à un seul neurone caché, entraînable, qui apprend à aligner la sortie courante avec l'entrée pertinente."
+    difficulty: "moyen"
+
+  - id: "S1-Q4"
+    question: "Quelle est la principale différence entre l'attention additive (Bahdanau) et l'attention multiplicative (Luong) ?"
+    options:
+      - "a) L'attention multiplicative utilise un produit scalaire simple au lieu d'un petit réseau entraînable pour calculer les scores"
+      - "b) L'attention additive est plus rapide à calculer"
+      - "c) L'attention multiplicative utilise la fonction softmax et pas l'attention additive"
+      - "d) Il n'y a aucune différence, ce sont deux noms pour la même chose"
+    answer: "a"
+    explanation: "L'attention multiplicative calcule le score par un produit scalaire (ou une forme bilinéaire) entre les vecteurs cachés, tandis que l'attention additive utilise un petit réseau feed-forward avec tanh. L'attention multiplicative est généralement plus rapide car elle peut tirer parti de l'optimisation par produit matriciel."
+    difficulty: "moyen"
+
+  - id: "S1-Q5"
+    question: "Pourquoi les RNNs ne peuvent-ils pas être parallélisés efficacement lors de l'entraînement ?"
+    options:
+      - "a) Parce que la fonction d'activation sigmoid n'est pas parallélisable"
+      - "b) Parce que le calcul à chaque pas de temps dépend du vecteur caché du pas précédent, créant une dépendance séquentielle"
+      - "c) Parce que la mémoire GPU est insuffisante"
+      - "d) Parce que la backpropagation ne peut pas être parallélisée par définition"
+    answer: "b"
+    explanation: "Les RNNs traitent les séquences pas à pas : le calcul de h_t dépend de h_{t-1}. Cette récurrence empêche la parallélisation temporelle. Les Transformers résolvent ce problème en traitant tous les tokens simultanément via l'attention, ce qui permet une parallélisation complète."
+    difficulty: "facile"

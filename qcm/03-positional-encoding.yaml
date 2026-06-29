@@ -1,0 +1,56 @@
+module: "Séance 3 : Positional Encoding"
+questions:
+  - id: "S3-Q1"
+    question: "Quelle est la formule des positional encodings sinusoïdaux dans le Transformer original ?"
+    options:
+      - "a) PE(pos, 2i) = sin(pos / 10000^{2i/d_model}), PE(pos, 2i+1) = cos(pos / 10000^{2i/d_model})"
+      - "b) PE(pos, 2i) = sin(pos / 10000^{2i/d_model}), PE(pos, 2i+1) = cos(pos / 10000^{(2i+1)/d_model})"
+      - "c) PE(pos, 2i) = sin(pos / 10000^{2i/d_model}), PE(pos, 2i+1) = cos(pos / 10000^{2i/d_model} + π/2)"
+      - "d) PE(pos, 2i) = sin(pos / 10000^{i/d_model}), PE(pos, 2i+1) = cos(pos / 10000^{i/d_model})"
+    answer: "a"
+    explanation: "La formule utilise des fréquences décroissantes le long des dimensions : PE(pos, 2i) = sin(pos / 10000^{2i/d_model}) et PE(pos, 2i+1) = cos(pos / 10000^{2i/d_model}). Les dimensions paires utilisent le sinus, les impaires le cosinus, avec la même fréquence pour une paire (2i, 2i+1)."
+    difficulty: "facile"
+
+  - id: "S3-Q2"
+    question: "Que représentent les hautes et basses fréquences dans les positional encodings sinusoïdaux ?"
+    options:
+      - "a) Les hautes fréquences (premières dimensions) codent des positions proches, les basses fréquences (dernières dimensions) codent la position globale"
+      - "b) Les hautes fréquences changent rapidement avec la position et permettent de distinguer des positions voisines ; les basses fréquences varient lentement et donnent une information globale"
+      - "c) Les hautes fréquences sont utilisées pour la position dans la phrase, les basses fréquences pour la position dans le document"
+      - "d) Il n'y a pas de notion de fréquence, toutes les dimensions sont équivalentes"
+    answer: "b"
+    explanation: "Les premières dimensions (2i petit, donc 10000^{2i/d_model} petit, fréquence élevée) oscillent rapidement, ce qui permet de distinguer des positions proches. Les dernières dimensions (2i grand, fréquence basse) oscillent lentement et fournissent une signature globale de la position."
+    difficulty: "moyen"
+
+  - id: "S3-Q3"
+    question: "Quelle propriété mathématique intéressante possèdent les positional encodings sinusoïdaux ?"
+    options:
+      - "a) PE(pos+k) est une transformation linéaire de PE(pos) via une matrice de rotation"
+      - "b) PE(pos+k) = PE(pos) + PE(k) pour tout k"
+      - "c) PE(pos+k) = PE(pos) × PE(k) (multiplication élément par élément)"
+      - "d) Ils sont orthogonaux : PE(pos) · PE(pos') = 0 pour pos ≠ pos'"
+    answer: "a"
+    explanation: "Grâce aux identités trigonométriques, PE(pos+k) peut s'exprimer comme une rotation (ou transformation linéaire) de PE(pos). Cela permet au modèle d'apprendre à utiliser les relations relatives de position, même si les encodings sont absolus."
+    difficulty: "difficile"
+
+  - id: "S3-Q4"
+    question: "Qu'est-ce que le teacher forcing dans l'entraînement des modèles séquence-à-séquence ?"
+    options:
+      - "a) Une technique où le modèle reçoit ses propres prédictions précédentes en entrée du décodeur pendant l'entraînement"
+      - "b) Une technique où le décodeur reçoit les vrais tokens précédents (ground truth) en entrée, plutôt que ses propres prédictions"
+      - "c) Une technique où un enseignant (modèle plus grand) guide l'apprentissage d'un modèle plus petit"
+      - "d) Forcer le modèle à apprendre dans un ordre spécifique de difficulté"
+    answer: "b"
+    explanation: "Pendant l'entraînement, le décodeur reçoit les tokens corrects (ground truth) comme entrée à chaque pas, au lieu de ses propres prédictions passées. Cela accélère l'apprentissage et évite la propagation d'erreurs, mais crée un décalage avec l'inférence (exposure bias)."
+    difficulty: "facile"
+
+  - id: "S3-Q5"
+    question: "Quel est l'effet d'une température élevée (T → ∞) lors de l'échantillonnage pour la génération de texte ?"
+    options:
+      - "a) La distribution de probabilité devient plus pointue (peaked), favorisant les tokens les plus probables"
+      - "b) La distribution devient plus uniforme, rendant la génération plus diverse et aléatoire"
+      - "c) La température n'affecte que la longueur de la génération, pas la distribution"
+      - "d) Seuls les tokens avec probabilité > 1/T sont considérés"
+    answer: "b"
+    explanation: "La température T adoucit la distribution softmax : p_i = softmax(logits / T). Quand T est élevée, la distribution tend vers l'uniforme (tous les tokens également probables, génération aléatoire). Quand T → 0, le modèle devient déterministe (token le plus probable toujours choisi)."
+    difficulty: "moyen"
