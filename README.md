@@ -68,6 +68,31 @@ cours-transformers/
 
 ## Dépendances
 
+### Installation Conda avec CUDA
+
+Pour un environnement GPU NVIDIA, une installation Conda simple et robuste est la suivante :
+
+```bash
+conda create -n cours-transformers python=3.11 -y
+conda activate cours-transformers
+conda install pytorch pytorch-cuda=12.1 -c pytorch -c nvidia -y
+pip install -r requirements.txt --no-deps
+```
+
+Si vous n'avez pas de GPU compatible, remplacez la ligne PyTorch/CUDA par :
+
+```bash
+conda install pytorch cpuonly -c pytorch -y
+```
+
+Puis installez le reste des dépendances Python avec :
+
+```bash
+pip install -r requirements.txt --no-deps
+```
+
+Si vous préférez une installation purement pip, vous pouvez aussi utiliser :
+
 ```bash
 pip install -r requirements.txt
 ```
