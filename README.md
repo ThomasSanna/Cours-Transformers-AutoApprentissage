@@ -63,8 +63,47 @@ cours-transformers/
 ├── projets/         # Sujets et ressources projet
 ├── ressources/      # Papiers, démos, datasets
 ├── evaluations/     # Contrôles
+├── app/             # Application de révision (dashboard + QCM)
 └── scripts/         # Utilitaires
 ```
+
+## Application de révision
+
+Une application web SPA pour réviser le cours, suivre sa progression et tester ses connaissances avec les QCM interactifs.
+
+### Fonctionnalités
+
+- **Tableau de bord** — vue d'ensemble des 16 séances groupées par blocs, avec barre de progression globale
+- **Détail séance** — accès rapide au PDF du cours, au TP Jupyter, aux exercices et au QCM associé
+- **QCM interactif** — navigation question par question, badge de difficulté, corrigé détaillé avec explications
+- **Suivi de progression** — chaque ressource (PDF, TP, QCM) peut être marquée comme faite ; la progression est sauvegardée dans le navigateur
+
+### Lancement
+
+```bash
+cd cours-transformers
+python -m http.server 8000
+```
+
+Ouvrir [http://localhost:8000/app/](http://localhost:8000/app/)
+
+### Structure
+
+| Fichier | Rôle |
+|---------|------|
+| `index.html` | Point d'entrée de l'application |
+| `style.css` | Thème sombre, responsive |
+| `app.js` | Moteur SPA : routage, QCM, progression localStorage |
+| `data.json` | Données pré-compilées (16 séances, 70 questions QCM) |
+| `build-data.py` | Génère `data.json` à partir des YAML du dossier `qcm/` |
+
+### Re-générer les données
+
+```bash
+python app/build-data.py
+```
+
+Nécessaire si les QCM sont modifiés.
 
 ## Dépendances
 

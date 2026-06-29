@@ -1,0 +1,1202 @@
+{
+  "courses": [
+    {
+      "id": "s01",
+      "session": 1,
+      "title": "Des RNNs à l'Attention",
+      "hasPdf": true,
+      "pdfPath": "cours/01-introduction/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/01-rnn-limits/tp01.ipynb",
+      "hasExos": false,
+      "exosPath": null,
+      "hasQcm": true,
+      "qcmModule": "Séance 1 : Des RNNs à l'Attention",
+      "questions": [
+        {
+          "id": "S1-Q1",
+          "q": "Quelle est la cause principale du vanishing gradient dans les RNNs classiques ?",
+          "options": [
+            "a) L'utilisation de fonctions d'activation ReLU",
+            "b) La multiplication répétée de la matrice des poids par le gradient lors de la rétropropagation à travers le temps",
+            "c) Le manque de données d'entraînement",
+            "d) La taille trop petite du vocabulaire"
+          ],
+          "answer": "b",
+          "explanation": "Dans un RNN, le gradient est multiplié par la même matrice de poids à chaque pas de temps. Si les valeurs propres de cette matrice sont inférieures à 1, le gradient décroît exponentiellement, rendant l'apprentissage des dépendances longues impossible.",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S1-Q2",
+          "q": "Quelle porte d'un LSTM contrôle l'effacement de la mémoire cellulaire ?",
+          "options": [
+            "a) La porte d'entrée (input gate)",
+            "b) La porte de sortie (output gate)",
+            "c) La porte d'oubli (forget gate)",
+            "d) La porte de mise à jour (update gate)"
+          ],
+          "answer": "c",
+          "explanation": "La porte d'oubli (forget gate) détermine quelles informations de l'état cellulaire précédent doivent être conservées ou effacées, via un sigmoid suivi d'une multiplication élément par élément.",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S1-Q3",
+          "q": "Dans l'attention de Bahdanau, comment calcule-t-on le score d'alignement entre le vecteur caché du décodeur et un vecteur caché de l'encodeur ?",
+          "options": [
+            "a) Produit scalaire entre les deux vecteurs",
+            "b) Addition d'un vecteur de poids entraînable, suivie de tanh et d'un produit scalaire avec un vecteur de contexte entraînable",
+            "c) Concaténation suivie d'une couche linéaire",
+            "d) Distance cosinus entre les deux vecteurs"
+          ],
+          "answer": "b",
+          "explanation": "Le score d'alignement de Bahdanau (attention additive) est : e_ij = v^T tanh(W_a s_{i-1} + U_a h_j). C'est une couche à un seul neurone caché, entraînable, qui apprend à aligner la sortie courante avec l'entrée pertinente.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S1-Q4",
+          "q": "Quelle est la principale différence entre l'attention additive (Bahdanau) et l'attention multiplicative (Luong) ?",
+          "options": [
+            "a) L'attention multiplicative utilise un produit scalaire simple au lieu d'un petit réseau entraînable pour calculer les scores",
+            "b) L'attention additive est plus rapide à calculer",
+            "c) L'attention multiplicative utilise la fonction softmax et pas l'attention additive",
+            "d) Il n'y a aucune différence, ce sont deux noms pour la même chose"
+          ],
+          "answer": "a",
+          "explanation": "L'attention multiplicative calcule le score par un produit scalaire (ou une forme bilinéaire) entre les vecteurs cachés, tandis que l'attention additive utilise un petit réseau feed-forward avec tanh. L'attention multiplicative est généralement plus rapide car elle peut tirer parti de l'optimisation par produit matriciel.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S1-Q5",
+          "q": "Pourquoi les RNNs ne peuvent-ils pas être parallélisés efficacement lors de l'entraînement ?",
+          "options": [
+            "a) Parce que la fonction d'activation sigmoid n'est pas parallélisable",
+            "b) Parce que le calcul à chaque pas de temps dépend du vecteur caché du pas précédent, créant une dépendance séquentielle",
+            "c) Parce que la mémoire GPU est insuffisante",
+            "d) Parce que la backpropagation ne peut pas être parallélisée par définition"
+          ],
+          "answer": "b",
+          "explanation": "Les RNNs traitent les séquences pas à pas : le calcul de h_t dépend de h_{t-1}. Cette récurrence empêche la parallélisation temporelle. Les Transformers résolvent ce problème en traitant tous les tokens simultanément via l'attention, ce qui permet une parallélisation complète.",
+          "difficulty": "facile"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s02",
+      "session": 2,
+      "title": "L'Architecture Transformer Originale",
+      "hasPdf": true,
+      "pdfPath": "cours/02-attention/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/02-attention-from-scratch/tp02.ipynb",
+      "hasExos": false,
+      "exosPath": null,
+      "hasQcm": true,
+      "qcmModule": "Séance 2 : Architecture Transformer",
+      "questions": [
+        {
+          "id": "S2-Q1",
+          "q": "Quelle est la formule de la scaled dot-product attention ?",
+          "options": [
+            "a) Attention(Q, K, V) = softmax(Q K^T) V",
+            "b) Attention(Q, K, V) = softmax(Q K^T / √d_k) V",
+            "c) Attention(Q, K, V) = softmax(Q^T K / d_k) V",
+            "d) Attention(Q, K, V) = softmax(Q K^T) V / √d_k"
+          ],
+          "answer": "b",
+          "explanation": "La formule correcte est Attention(Q, K, V) = softmax(Q K^T / √d_k) V. Le scaling par √d_k empêche les scores d'être trop grands quand la dimension d_k est élevée, ce qui saturerait le softmax et rendrait les gradients très faibles.",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S2-Q2",
+          "q": "Dans l'attention multi-têtes, si d_model = 512 et h = 8 têtes, quelle est la dimension de chaque sous-espace de tête (d_k) ?",
+          "options": [
+            "a) d_k = 512",
+            "b) d_k = 8",
+            "c) d_k = 64",
+            "d) d_k = 128"
+          ],
+          "answer": "c",
+          "explanation": "Chaque tête travaille dans un sous-espace de dimension d_k = d_model / h = 512 / 8 = 64. Les têtes calculent l'attention en parallèle, leurs sorties sont concaténées, puis projetées linéairement pour retrouver la dimension d_model.",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S2-Q3",
+          "q": "Quelle est la forme du masque causal (look-ahead mask) utilisé dans l'attention du décodeur, et quel est son rôle ?",
+          "options": [
+            "a) Une matrice triangulaire inférieure qui empêche chaque token d'accéder aux tokens futurs",
+            "b) Une matrice diagonale qui permet à chaque token de ne s'attendre qu'à lui-même",
+            "c) Une matrice triangulaire supérieure qui masque les tokens passés",
+            "d) Un masque aléatoire appliqué pendant l'entraînement pour régulariser"
+          ],
+          "answer": "a",
+          "explanation": "Le masque causal est une matrice triangulaire inférieure (avec des 0 sur la diagonale et au-dessus, ou −∞ sur la triangulaire supérieure dans le softmax). Il garantit que la prédiction à la position i ne peut dépendre que des positions 1 à i, pas des tokens futurs. C'est essentiel pour l'inférence auto-régressive.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S2-Q4",
+          "q": "Quelle est la dimension intérieure du FFN (Feed-Forward Network) dans l'architecture Transformer de base (Vaswani et al. 2017), et quel est son rôle ?",
+          "options": [
+            "a) Dimension intérieure = 512, elle sert à réduire la dimension des représentations",
+            "b) Dimension intérieure = 2048, elle projette les représentations dans un espace plus grand avant de les ramener à d_model, ajoutant de la non-linéarité",
+            "c) Dimension intérieure = 1024, elle sert uniquement à la classification finale",
+            "d) Dimension intérieure = 4096, elle double simplement la dimension"
+          ],
+          "answer": "b",
+          "explanation": "Le FFN est un MLP à deux couches : d_model → 4×d_model (2048 pour d_model=512) → d_model, avec ReLU entre les deux. Cette expansion suivie de contraction, appliquée à chaque position indépendamment, ajoute des transformations non-linéaires qui enrichissent les représentations.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S2-Q5",
+          "q": "Dans l'architecture encodeur-décodeur du Transformer original, comment le décodeur accède-t-il aux informations de l'entrée (source) ?",
+          "options": [
+            "a) Il reçoit directement les embeddings de la source en entrée",
+            "b) Via la couche d'attention croisée (cross-attention), où les requêtes (Q) viennent du décodeur et les clés/valeurs (K, V) viennent de l'encodeur",
+            "c) Via un vecteur de contexte unique produit par l'encodeur, comme dans les encodeurs-décodeurs RNN",
+            "d) L'encodeur et le décodeur partagent les mêmes poids"
+          ],
+          "answer": "b",
+          "explanation": "La cross-attention est le mécanisme qui permet au décodeur de se concentrer sur les tokens pertinents de la source. Les requêtes (Q) proviennent de la sortie du décodeur (via self-attention), tandis que les clés (K) et valeurs (V) sont tirées de la sortie finale de l'encodeur.",
+          "difficulty": "difficile"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s03",
+      "session": 3,
+      "title": "Positional Encoding & Décodage",
+      "hasPdf": true,
+      "pdfPath": "cours/03-transformer-arch/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/03-positional-encoding/tp03.ipynb",
+      "hasExos": false,
+      "exosPath": null,
+      "hasQcm": true,
+      "qcmModule": "Séance 3 : Positional Encoding",
+      "questions": [
+        {
+          "id": "S3-Q1",
+          "q": "Quelle est la formule des positional encodings sinusoïdaux dans le Transformer original ?",
+          "options": [
+            "a) PE(pos, 2i) = sin(pos / 10000^{2i/d_model}), PE(pos, 2i+1) = cos(pos / 10000^{2i/d_model})",
+            "b) PE(pos, 2i) = sin(pos / 10000^{2i/d_model}), PE(pos, 2i+1) = cos(pos / 10000^{(2i+1)/d_model})",
+            "c) PE(pos, 2i) = sin(pos / 10000^{2i/d_model}), PE(pos, 2i+1) = cos(pos / 10000^{2i/d_model} + π/2)",
+            "d) PE(pos, 2i) = sin(pos / 10000^{i/d_model}), PE(pos, 2i+1) = cos(pos / 10000^{i/d_model})"
+          ],
+          "answer": "a",
+          "explanation": "La formule utilise des fréquences décroissantes le long des dimensions : PE(pos, 2i) = sin(pos / 10000^{2i/d_model}) et PE(pos, 2i+1) = cos(pos / 10000^{2i/d_model}). Les dimensions paires utilisent le sinus, les impaires le cosinus, avec la même fréquence pour une paire (2i, 2i+1).",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S3-Q2",
+          "q": "Que représentent les hautes et basses fréquences dans les positional encodings sinusoïdaux ?",
+          "options": [
+            "a) Les hautes fréquences (premières dimensions) codent des positions proches, les basses fréquences (dernières dimensions) codent la position globale",
+            "b) Les hautes fréquences changent rapidement avec la position et permettent de distinguer des positions voisines ; les basses fréquences varient lentement et donnent une information globale",
+            "c) Les hautes fréquences sont utilisées pour la position dans la phrase, les basses fréquences pour la position dans le document",
+            "d) Il n'y a pas de notion de fréquence, toutes les dimensions sont équivalentes"
+          ],
+          "answer": "b",
+          "explanation": "Les premières dimensions (2i petit, donc 10000^{2i/d_model} petit, fréquence élevée) oscillent rapidement, ce qui permet de distinguer des positions proches. Les dernières dimensions (2i grand, fréquence basse) oscillent lentement et fournissent une signature globale de la position.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S3-Q3",
+          "q": "Quelle propriété mathématique intéressante possèdent les positional encodings sinusoïdaux ?",
+          "options": [
+            "a) PE(pos+k) est une transformation linéaire de PE(pos) via une matrice de rotation",
+            "b) PE(pos+k) = PE(pos) + PE(k) pour tout k",
+            "c) PE(pos+k) = PE(pos) × PE(k) (multiplication élément par élément)",
+            "d) Ils sont orthogonaux : PE(pos) · PE(pos') = 0 pour pos ≠ pos'"
+          ],
+          "answer": "a",
+          "explanation": "Grâce aux identités trigonométriques, PE(pos+k) peut s'exprimer comme une rotation (ou transformation linéaire) de PE(pos). Cela permet au modèle d'apprendre à utiliser les relations relatives de position, même si les encodings sont absolus.",
+          "difficulty": "difficile"
+        },
+        {
+          "id": "S3-Q4",
+          "q": "Qu'est-ce que le teacher forcing dans l'entraînement des modèles séquence-à-séquence ?",
+          "options": [
+            "a) Une technique où le modèle reçoit ses propres prédictions précédentes en entrée du décodeur pendant l'entraînement",
+            "b) Une technique où le décodeur reçoit les vrais tokens précédents (ground truth) en entrée, plutôt que ses propres prédictions",
+            "c) Une technique où un enseignant (modèle plus grand) guide l'apprentissage d'un modèle plus petit",
+            "d) Forcer le modèle à apprendre dans un ordre spécifique de difficulté"
+          ],
+          "answer": "b",
+          "explanation": "Pendant l'entraînement, le décodeur reçoit les tokens corrects (ground truth) comme entrée à chaque pas, au lieu de ses propres prédictions passées. Cela accélère l'apprentissage et évite la propagation d'erreurs, mais crée un décalage avec l'inférence (exposure bias).",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S3-Q5",
+          "q": "Quel est l'effet d'une température élevée (T → ∞) lors de l'échantillonnage pour la génération de texte ?",
+          "options": [
+            "a) La distribution de probabilité devient plus pointue (peaked), favorisant les tokens les plus probables",
+            "b) La distribution devient plus uniforme, rendant la génération plus diverse et aléatoire",
+            "c) La température n'affecte que la longueur de la génération, pas la distribution",
+            "d) Seuls les tokens avec probabilité > 1/T sont considérés"
+          ],
+          "answer": "b",
+          "explanation": "La température T adoucit la distribution softmax : p_i = softmax(logits / T). Quand T est élevée, la distribution tend vers l'uniforme (tous les tokens également probables, génération aléatoire). Quand T → 0, le modèle devient déterministe (token le plus probable toujours choisi).",
+          "difficulty": "moyen"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s04",
+      "session": 4,
+      "title": "Entraînement des Transformers",
+      "hasPdf": true,
+      "pdfPath": "cours/04-encoder-decoder/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/04-training/tp04.ipynb",
+      "hasExos": false,
+      "exosPath": null,
+      "hasQcm": true,
+      "qcmModule": "Séance 4 : Entraînement",
+      "questions": [
+        {
+          "id": "S4-Q1",
+          "q": "Comment évolue le learning rate dans le Noam schedule (ou Transformer schedule) ?",
+          "options": [
+            "a) Il diminue linéairement depuis une valeur initiale jusqu'à zéro",
+            "b) Il augmente linéairement pendant une phase de warmup, puis décroît proportionnellement à l'inverse de la racine carrée du pas",
+            "c) Il suit une fonction cosinus avec une décroissance périodique",
+            "d) Il reste constant tout au long de l'entraînement"
+          ],
+          "answer": "b",
+          "explanation": "Le Noam schedule a deux phases : (1) warmup linéaire : le LR croît de 0 à une valeur maximale pendant les premiers steps, stabilisant l'entraînement des poids fraîchement initialisés ; (2) decay : le LR décroît comme 1/√(step), permettant une convergence fine. La formule est : LR = d_model^{-0.5} × min(step^{-0.5}, step × warmup_steps^{-1.5}).",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S4-Q2",
+          "q": "Quelle est la différence principale entre AdamW et Adam standard ?",
+          "options": [
+            "a) AdamW utilise un momentum différent de Adam",
+            "b) AdamW applique le weight decay séparément de la mise à jour adaptative du gradient, contrairement à Adam qui le combine avec le terme de régularisation L2",
+            "c) AdamW a un taux d'apprentissage plus élevé qu'Adam",
+            "d) AdamW utilise une moyenne mobile des gradients au carré différente"
+          ],
+          "answer": "b",
+          "explanation": "Dans Adam standard, le weight decay est implémenté comme une régularisation L2 et est donc affecté par les moments adaptatifs. AdamW découple le weight decay de la mise à jour basée sur le gradient : w_{t+1} = w_t - η(m_t/√v_t + λ w_t). Cela améliore la généralisation et est désormais la norme pour entraîner les Transformers.",
+          "difficulty": "difficile"
+        },
+        {
+          "id": "S4-Q3",
+          "q": "Quel est l'effet du label smoothing sur la distribution cible lors de l'entraînement ?",
+          "options": [
+            "a) Il remplace les labels one-hot par une distribution uniforme entre toutes les classes",
+            "b) Il réduit la confiance du modèle en remplaçant le label 1 par 1 - ε et en distribuant ε uniformément sur les autres classes",
+            "c) Il duplique les labels pour augmenter artificiellement la taille du jeu de données",
+            "d) Il modifie les labels en fonction des prédictions du modèle"
+          ],
+          "answer": "b",
+          "explanation": "Avec label smoothing, la cible pour la classe correcte passe de 1 à 1 - ε, et les ε sont répartis uniformément sur toutes les autres classes (y_compte tenu = (1-ε)δ_{y, vrai} + ε/V). Cela empêche le modèle d'être trop confiant (pénalité nulle seulement quand p ≈ 1 - ε, pas quand p = 1) et améliore la généralisation.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S4-Q4",
+          "q": "Pourquoi l'initialisation de Xavier (Glorot) est-elle adaptée aux fonctions d'activation sigmoid/tanh mais pas à ReLU ?",
+          "options": [
+            "a) Parce que Xavier initialise les poids trop grands pour ReLU, causant des activations explosives",
+            "b) Parce que Xavier suppose une activation linéaire et une variance égale en entrée et sortie ; ReLU annule la moitié des activations, ce qui réduit la variance, d'où le besoin de Kaiming (He) qui compense ce facteur",
+            "c) Parce que Xavier utilise une distribution uniforme et ReLU nécessite une distribution normale",
+            "d) Il n'y a pas de différence, Xavier fonctionne aussi bien avec ReLU"
+          ],
+          "answer": "b",
+          "explanation": "Xavier initialise les poids avec Var(w) = 2/(d_in + d_out), ce qui maintient la variance des activations constante. Mais ReLU met à zéro la moitié des neurones, divisant la variance par 2. Kaiming (He) compense : Var(w) = 2/d_in, garantissant que la variance reste stable à travers les couches ReLU.",
+          "difficulty": "difficile"
+        },
+        {
+          "id": "S4-Q5",
+          "q": "Que mesure la perplexité (perplexity) dans un modèle de langue, et comment interprète-t-on une perplexité de 10 ?",
+          "options": [
+            "a) C'est l'inverse de la probabilité moyenne du corpus ; une perplexité de 10 signifie que le modèle hésite en moyenne entre 10 tokens équiprobables à chaque position",
+            "b) C'est le logarithme de la vraisemblance ; une perplexité de 10 indique que 10% des prédictions sont fausses",
+            "c) C'est le nombre de tokens mal prédits dans le corpus",
+            "d) C'est la probabilité moyenne du prochain token ; une perplexité de 10 signifie que le modèle est précis à 90%"
+          ],
+          "answer": "a",
+          "explanation": "La perplexité est définie comme PP = exp(-1/N ∑ log p(w_i | contexte)) = 2^{H(p)}. C'est l'exponentielle de l'entropie croisée moyenne. Une perplexité de 10 signifie que le modèle est aussi 'confus' que s'il devait choisir uniformément entre 10 tokens possibles à chaque pas. Plus la perplexité est basse, mieux le modèle prédit.",
+          "difficulty": "facile"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s05",
+      "session": 5,
+      "title": "Mathématiques Fondamentales",
+      "hasPdf": true,
+      "pdfPath": "cours/05-positional-encoding/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/05-maths-backprop/tp05.ipynb",
+      "hasExos": false,
+      "exosPath": "exos/05-maths/",
+      "hasQcm": true,
+      "qcmModule": "Séance 5 : Mathématiques Fondamentales",
+      "questions": [
+        {
+          "id": "S5-Q1",
+          "q": "Dans la rétropropagation du softmax, quel est le gradient de la sortie d'un softmax par rapport à ses logits ?",
+          "options": [
+            "a) ∂softmax(z_i)/∂z_j = softmax(z_i) * (δ_ij - softmax(z_j))",
+            "b) ∂softmax(z_i)/∂z_j = softmax(z_i) * softmax(z_j)",
+            "c) ∂softmax(z_i)/∂z_j = δ_ij - softmax(z_i)",
+            "d) ∂softmax(z_i)/∂z_j = 1 si i=j, 0 sinon"
+          ],
+          "answer": "a",
+          "explanation": "La dérivée du softmax est ∂p_i/∂z_j = p_i(δ_ij - p_j) où p_i = softmax(z_i). C'est une matrice Jacobienne de taille N×N : les termes diagonaux sont p_i(1-p_i) et les termes hors-diagonaux sont -p_i p_j.",
+          "difficulty": "difficile"
+        },
+        {
+          "id": "S5-Q2",
+          "q": "Quelle est la forme du gradient de la loss cross-entropy ℒ = -log(p_y) par rapport aux logits d'entrée du softmax ?",
+          "options": [
+            "a) ∂ℒ/∂z_i = -1/p_y pour i=y, et 1/p_i sinon",
+            "b) ∂ℒ/∂z_i = p_i - y_i où y_i est le one-hot de la cible",
+            "c) ∂ℒ/∂z_i = -y_i / p_i",
+            "d) ∂ℒ/∂z_i = p_i * (1 - p_i)"
+          ],
+          "answer": "b",
+          "explanation": "La combinaison cross-entropy + softmax donne un gradient extrêmement simple : ∂ℒ/∂z = p - y, où p est la distribution prédite et y le one-hot. C'est une simplification remarquable qui évite de calculer la Jacobienne complète du softmax.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S5-Q3",
+          "q": "Dans le backward de l'attention, quel est le gradient par rapport à la matrice de valeur V ?",
+          "options": [
+            "a) dV = A^T · dO où A est la matrice d'attention",
+            "b) dV = dO · A^T",
+            "c) dV = A · dO",
+            "d) dV = dO · Q · K^T"
+          ],
+          "answer": "b",
+          "explanation": "Le forward de l'attention est O = A·V où A=softmax(QK^T/√d). Donc dV = A^T · dO. Par symétrie : dQ = (1/√d) · (dS · K) où dS est le gradient des scores, et dK = (1/√d) · (dS^T · Q).",
+          "difficulty": "difficile"
+        },
+        {
+          "id": "S5-Q4",
+          "q": "Quelle initialisation des poids est recommandée pour les couches linéaires d'un Transformer avec activation GELU ?",
+          "options": [
+            "a) Initialisation avec des zéros",
+            "b) Initialisation uniforme dans [-1, 1]",
+            "c) Initialisation Xavier/He adaptée : N(0, √(2/(d_in * gain_gelu)))",
+            "d) Initialisation avec la matrice identité"
+          ],
+          "answer": "c",
+          "explanation": "Pour préserver la variance à travers les couches, on utilise l'initialisation de He adaptée au gain de l'activation. Pour GELU, le gain est d'environ 1.7. La variance des poids est Var(w) = gain²/fan_in, où fan_in est la dimension d'entrée.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S5-Q5",
+          "q": "Quel est l'effet de LayerNorm sur le gradient lors de la rétropropagation ?",
+          "options": [
+            "a) LayerNorm n'a aucun effet sur le gradient",
+            "b) LayerNorm introduit des dépendances entre tous les éléments du vecteur via la normalisation, créant un gradient dense",
+            "c) LayerNorm rend le gradient nul pour les activations proches de zéro",
+            "d) LayerNorm simplifie le gradient en le rendant diagonal"
+          ],
+          "answer": "b",
+          "explanation": "LayerNorm normalise avec la moyenne et l'écart-type de tout le vecteur. Le gradient de LayerNorm a donc une structure dense : ∂LN/∂x_i dépend de tous les x_j via la variance. Cela stabilise l'entraînement mais complexifie le backward.",
+          "difficulty": "moyen"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s06",
+      "session": 6,
+      "title": "Decoder-Only, Encoder-Only, T5",
+      "hasPdf": true,
+      "pdfPath": "cours/06-training/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/06-gpt-decoder/tp06.ipynb",
+      "hasExos": false,
+      "exosPath": null,
+      "hasQcm": true,
+      "qcmModule": "Séance 6 : Decoder-Only, Encoder-Only, T5",
+      "questions": [
+        {
+          "id": "S6-Q1",
+          "q": "Quelle est la principale différence entre l'architecture decoder-only (GPT) et encoder-only (BERT) ?",
+          "options": [
+            "a) GPT utilise plus de couches que BERT",
+            "b) GPT utilise un masque causal (chaque token ne voit que les tokens précédents) tandis que BERT utilise un masque bidirectionnel (chaque token voit tous les tokens)",
+            "c) BERT utilise un masque causal et GPT un masque bidirectionnel",
+            "d) Il n'y a aucune différence structurelle"
+          ],
+          "answer": "b",
+          "explanation": "GPT utilise un masque triangulaire causal (autoregressif) où chaque token ne peut attendre que les tokens à sa gauche. BERT utilise un masque bidirectionnel où chaque token peut attendre tous les autres tokens de la séquence, ce qui est possible grâce au masking aléatoire (MLM).",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S6-Q2",
+          "q": "Pourquoi l'architecture encoder-decoder (T5) est-elle particulièrement adaptée aux tâches de traduction automatique ?",
+          "options": [
+            "a) Parce qu'elle a plus de paramètres",
+            "b) Parce qu'elle permet d'encoder la séquence source avec attention bidirectionnelle et de décoder la séquence cible avec attention causale, avec une couche de cross-attention entre les deux",
+            "c) Parce qu'elle utilise un tokenizer spécialisé",
+            "d) Parce qu'elle ne nécessite pas de fine-tuning"
+          ],
+          "answer": "b",
+          "explanation": "T5 encode la source avec attention bidirectionnelle (compréhension complète) et décode la cible avec attention causale (génération). La cross-attention connecte les deux, permettant au décodeur de se référer à l'ensemble de la source encodée à chaque pas.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S6-Q3",
+          "q": "Quel est l'avantage principal de l'architecture decoder-only pour la génération de texte ?",
+          "options": [
+            "a) Elle est plus rapide à l'entraînement que encoder-decoder",
+            "b) Elle permet une génération autoregressive naturelle sans architecture séparée encodeur/décodeur, simplifiant l'implémentation et le scaling",
+            "c) Elle nécessite moins de données d'entraînement",
+            "d) Elle supporte nativement le fine-tuning supervisé"
+          ],
+          "answer": "b",
+          "explanation": "Le decoder-only est l'architecture la plus simple : un seul bloc de couches avec masque causal. La génération est naturelle (prédiction du token suivant). Cette simplicité a permis le scaling massif (GPT-3 à 175B, Llama 3 à 405B).",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S6-Q4",
+          "q": "Dans BERT, comment le modèle apprend-il à comprendre le contexte bidirectionnel ?",
+          "options": [
+            "a) En entraînant le modèle de droite à gauche puis de gauche à droite",
+            "b) En masquant aléatoirement 15% des tokens et en prédisant les tokens masqués à partir du contexte complet (MLM)",
+            "c) En utilisant une fonction de coût contrastive",
+            "d) En entraînant deux modèles séparés et en les fusionnant"
+          ],
+          "answer": "b",
+          "explanation": "BERT utilise le Masked Language Model (MLM) : 15% des tokens sont remplacés par [MASK] et le modèle doit les prédire en voyant tout le contexte non masqué. Cela force une compréhension bidirectionnelle car le token masqué peut voir les tokens à gauche ET à droite.",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S6-Q5",
+          "q": "Dans T5, comment les différentes tâches NLP sont-elles unifiées ?",
+          "options": [
+            "a) En ayant une tête de classification séparée pour chaque tâche",
+            "b) En formatant toutes les tâches comme du texte-à-texte (text-to-text) avec un préfixe indiquant la tâche",
+            "c) En utilisant des embeddings de tâche appris",
+            "d) En entraînant un modèle séparé par tâche"
+          ],
+          "answer": "b",
+          "explanation": "T5 formatte chaque tâche comme texte-à-texte : 'translate English to French: ...' → '...'. Même la classification devient textuelle (prédire 'positive' ou 'negative'). Cela permet d'utiliser le même modèle, la même loss et les mêmes hyperparamètres pour toutes les tâches NLP.",
+          "difficulty": "moyen"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s07",
+      "session": 7,
+      "title": "Positional Encodings Avancés",
+      "hasPdf": true,
+      "pdfPath": "cours/07-maths/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/07-rope-alibi/tp07.ipynb",
+      "hasExos": false,
+      "exosPath": "exos/07-rope/",
+      "hasQcm": true,
+      "qcmModule": "Séance 7 : Positional Encodings Avancés",
+      "questions": [
+        {
+          "id": "S7-Q1",
+          "q": "Quel est le principe de RoPE (Rotary Position Embedding) ?",
+          "options": [
+            "a) Ajouter un vecteur de position sinusoïdal à chaque token",
+            "b) Multiplier les embeddings de token par une matrice de rotation dépendant de la position",
+            "c) Remplacer l'attention par une opération de rotation",
+            "d) Ajouter un biais scalaire dépendant de la position aux scores d'attention"
+          ],
+          "answer": "b",
+          "explanation": "RoPE encode la position en faisant tourner les paires de dimensions des embeddings de Q et K par un angle proportionnel à la position : R(θ_p) · x où θ_p = p · θ_k. Le produit scalaire Q·K^T devient alors sensible à la distance relative entre positions, ce qui donne une attention relative naturelle.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S7-Q2",
+          "q": "Quel est l'avantage principal d'ALiBi (Attention with Linear Biases) par rapport à RoPE ?",
+          "options": [
+            "a) ALiBi est plus lent mais plus précis",
+            "b) ALiBi permet une meilleure extrapolation à des séquences plus longues que celles vues à l'entraînement, et ne nécessite aucun paramètre appris pour la position",
+            "c) ALiBi utilise des positions absolues comme le sinusoidial encoding",
+            "d) ALiBi nécessite un fine-tuning pour changer la longueur de contexte"
+          ],
+          "answer": "b",
+          "explanation": "ALiBi ajoute un biais linéaire négatif aux scores d'attention : score(i,j) = q_i·k_j - m·|i-j|. Comme ce biais ne dépend que de la distance relative et n'est pas appris, le modèle peut extrapoler à des séquences bien plus longues que l'entraînement (par ex., 2048→8192 sans fine-tuning).",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S7-Q3",
+          "q": "Comment les positional encodings relatifs (T5) diffèrent-ils des positional encodings absolus ?",
+          "options": [
+            "a) Ils sont identiques",
+            "b) Les encodings relatifs modifient les scores d'attention en fonction de la distance entre les tokens plutôt qu'en ajoutant un vecteur aux embeddings",
+            "c) Les encodings relatifs sont plus lents mais moins précis",
+            "d) Les encodings relatifs ne fonctionnent que pour le décodage"
+          ],
+          "answer": "b",
+          "explanation": "Les positional encodings absolus (sinusoïdaux ou appris) ajoutent un vecteur positionnel à l'embedding du token. Les encodings relatifs (T5, RoPE, ALiBi) modifient directement les scores d'attention en fonction de la distance i-j entre tokens, ce qui permet une meilleure généralisation à différentes longueurs de séquence.",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S7-Q4",
+          "q": "Pourquoi RoPE est-il devenu le positional encoding le plus utilisé dans les modèles modernes (Llama, Mistral, Gemma) ?",
+          "options": [
+            "a) Parce qu'il est le plus simple à implémenter",
+            "b) Parce qu'il combine les avantages des encodings relatifs (généralisation à différentes longueurs) avec une implémentation efficace et une compatibilité avec l'attention standard",
+            "c) Parce qu'il ne nécessite pas de modification de l'attention",
+            "d) Parce qu'il utilise moins de mémoire que les autres méthodes"
+          ],
+          "answer": "b",
+          "explanation": "RoPE est adopté car (1) il donne une représentation relative naturelle via le produit scalaire, (2) il est implémenté simplement en appliquant une rotation aux embeddings avant l'attention, (3) il supporte l'extrapolation via des techniques comme NTK-aware scaling, et (4) il est compatible avec FlashAttention et GQA.",
+          "difficulty": "difficile"
+        },
+        {
+          "id": "S7-Q5",
+          "q": "Qu'est-ce que l'extrapolation de longueur (length extrapolation) dans le contexte des positional encodings ?",
+          "options": [
+            "a) La capacité d'un modèle à traiter des séquences plus longues que celles vues à l'entraînement sans perte significative de performance",
+            "b) La réduction de la dimension des positional encodings",
+            "c) L'augmentation de la taille du modèle",
+            "d) L'ajout de tokens spéciaux pour les longues séquences"
+          ],
+          "answer": "a",
+          "explanation": "L'extrapolation de longueur mesure si un modèle entraîné sur des séquences de 2048 tokens peut traiter des séquences de 8192 tokens sans fine-tuning supplémentaire. ALiBi et RoPE (avec scaling comme YaRN ou NTK) sont les meilleurs pour l'extrapolation. Le sinusoidial encoding standard échoue à extrapoler.",
+          "difficulty": "facile"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s08",
+      "session": 8,
+      "title": "Normalization & Architecture Variants",
+      "hasPdf": true,
+      "pdfPath": "cours/08-architectures-modernes/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/08-normalization/tp08.ipynb",
+      "hasExos": false,
+      "exosPath": null,
+      "hasQcm": true,
+      "qcmModule": "Séance 8 : Normalization & Architecture Variants",
+      "questions": [
+        {
+          "id": "S8-Q1",
+          "q": "Quelle est la différence principale entre LayerNorm et RMSNorm ?",
+          "options": [
+            "a) RMSNorm n'utilise pas de paramètres appris",
+            "b) RMSNorm omet le centrage par la moyenne et ne normalise que par la racine de la moyenne des carrés (RMS)",
+            "c) RMSNorm normalise par batch et LayerNorm par séquence",
+            "d) RMSNorm est identique à LayerNorm mais appliquée après l'attention"
+          ],
+          "answer": "b",
+          "explanation": "LayerNorm : x̂ = (x - μ)/σ puis y = γx̂ + β. RMSNorm : x̂ = x / RMS(x) où RMS(x) = √(mean(x²)), puis y = γx̂ (pas de β). RMSNorm oublie le centrage (μ) et le paramètre de biais (β), ce qui économise 10-15% des paramètres de normalisation.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S8-Q2",
+          "q": "Pourquoi Pre-RMSNorm (RMSNorm avant le sous-bloc) est-elle préférée à Post-LayerNorm (LayerNorm après le sous-bloc) dans les modèles modernes ?",
+          "options": [
+            "a) Pre-RMSNorm est plus facile à implémenter",
+            "b) Pre-RMSNorm évite l'explosion des gradients dans les modèles profonds en normalisant l'entrée plutôt que la sortie de chaque sous-couche",
+            "c) Pre-RMSNorm utilise moins de mémoire",
+            "d) Post-LayerNorm n'est jamais utilisée dans les Transformers"
+          ],
+          "answer": "b",
+          "explanation": "La formulation Pre-Norm (x + Sublayer(Norm(x))) normalise l'entrée de chaque sous-couche, ce qui évite l'accumulation des activations et la divergence des gradients dans les modèles profonds. Post-Norm (Norm(x + Sublayer(x))) était utilisée dans le Transformer original mais s'entraîne moins bien pour les grands modèles.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S8-Q3",
+          "q": "Quelle fonction d'activation est utilisée dans SwiGLU et en quoi diffère-t-elle de ReLU ?",
+          "options": [
+            "a) SwiGLU = x · σ(βx) (swish) avec un gate linéaire, au lieu du simple max(0,x) de ReLU",
+            "b) SwiGLU est identique à ReLU mais avec un scaling",
+            "c) SwiGLU = tanh(x)",
+            "d) SwiGLU = x² / (1 + x²)"
+          ],
+          "answer": "a",
+          "explanation": "SwiGLU = (x · σ(βx)) ⊙ (W_gate · x) — c'est la multiplication élément par élément (gating) d'une activation swish et d'une projection linéaire 'gate'. Cela donne une non-linéarité plus expressive que ReLU, au prix de 50% plus de paramètres dans le FFN. SwiGLU ≈ +0.5 perplexité sur les LMs.",
+          "difficulty": "difficile"
+        },
+        {
+          "id": "S8-Q4",
+          "q": "Quel est l'impact de l'architecture 'parallel attention+FFN' utilisée par GPT-J et PaLM ?",
+          "options": [
+            "a) Elle réduit la qualité du modèle",
+            "b) Elle calcule l'attention et le FFN en parallèle au lieu de séquentiel, ce qui améliore l'utilisation du GPU (15-20% plus rapide) sans perte de qualité",
+            "c) Elle double le nombre de paramètres",
+            "d) Elle nécessite deux fois plus de mémoire"
+          ],
+          "answer": "b",
+          "explanation": "Au lieu de x = x + Attention(Norm(x)) puis x = x + FFN(Norm(x)), le parallel block fait : x = x + Attention(Norm(x)) + FFN(Norm(x)). Les deux calculs sont lancés simultanément, ce qui réduit les allers-retours mémoire et améliore le throughput GPU de 15-20%.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S8-Q5",
+          "q": "Pourquoi les modèles modernes (Llama 3, DeepSeek) utilisent-ils uniquement RMSNorm plutôt que LayerNorm ?",
+          "options": [
+            "a) Parce que RMSNorm donne une meilleure perplexité que LayerNorm",
+            "b) Parce que RMSNorm a été prouvé équivalent en qualité tout en étant plus efficace (pas de calcul de moyenne, pas de paramètre de biais)",
+            "c) Parce que LayerNorm ne fonctionne pas en FP16",
+            "d) Parce que RMSNorm nécessite moins de données d'entraînement"
+          ],
+          "answer": "b",
+          "explanation": "Les études empiriques montrent que RMSNorm atteint la même qualité que LayerNorm tout en étant plus efficace (gain de ~5% en vitesse, économie de ~10% des paramètres de normalisation). Le centrage par la moyenne dans LayerNorm s'est avéré inutile pour la qualité du modèle.",
+          "difficulty": "facile"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s09",
+      "session": 9,
+      "title": "Attention efficace (FlashAttention, GQA, MLA)",
+      "hasPdf": true,
+      "pdfPath": "cours/09-positional-encodings-avances/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/09-flashattention/tp09.ipynb",
+      "hasExos": false,
+      "exosPath": null,
+      "hasQcm": true,
+      "qcmModule": "Séance 9 : Attention efficace",
+      "questions": [
+        {
+          "id": "S9-Q1",
+          "q": "Quel est le principal problème mémoire résolu par FlashAttention ?",
+          "options": [
+            "a) La matrice de valeur V est trop grande",
+            "b) La matrice des scores d'attention S de taille N×N est entièrement matérialisée en HBM (VRAM), coûtant O(N²) mémoire",
+            "c) Les embeddings de position prennent trop de mémoire",
+            "d) La sortie de l'attention est trop volumineuse"
+          ],
+          "answer": "b",
+          "explanation": "L'attention standard calcule S = QK^T (taille N×N) en HBM. Pour N=128K, S prend 128K²×2 bytes = 32 GB en FP16 — impossible. FlashAttention utilise le tiling pour ne jamais matérialiser S complètement : chaque bloc de taille B×B tient en SRAM (cache L1 du GPU, ~192KB).",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S9-Q2",
+          "q": "Comment FlashAttention contourne-t-il le besoin de connaître tous les scores softmax avant de calculer la sortie ?",
+          "options": [
+            "a) Il approxime le softmax avec une fonction linéaire",
+            "b) Il utilise un softmax en ligne (online softmax) qui met à jour incrémentalement le maximum m et la somme l des exponentielles au fur et à mesure des blocs",
+            "c) Il calcule le softmax deux fois",
+            "d) Il remplace le softmax par une normalisation L1"
+          ],
+          "answer": "b",
+          "explanation": "L'online softmax maintient m = max des scores vus et l = Σ exp(score - m). Pour chaque nouveau bloc, on met à jour m_new = max(m, max(bloc)), puis l_new = l · exp(m - m_new) + Σ exp(bloc - m_new). La sortie est recalibrée à chaque étape. À la fin, softmax = exp(score - m_final) / l_final.",
+          "difficulty": "difficile"
+        },
+        {
+          "id": "S9-Q3",
+          "q": "Quelle est la différence entre MHA, GQA et MQA en termes de nombre de têtes Key/Value ?",
+          "options": [
+            "a) MHA a n_kv = n_heads, GQA a n_kv = n_heads/G, MQA a n_kv = 1",
+            "b) MHA a n_kv = 1, GQA a n_kv = n_heads/G, MQA a n_kv = n_heads",
+            "c) GQA a n_kv = n_heads, MHA a n_kv = 1, MQA a n_kv = n_heads/G",
+            "d) Ils ont tous le même nombre de têtes KV"
+          ],
+          "answer": "a",
+          "explanation": "MHA (Multi-Head Attention) : chaque tête de query a sa propre paire K,V. MQA (Multi-Query Attention) : toutes les têtes partagent la même paire K,V. GQA (Grouped Query Attention) avec G groupes : n_kv = n_heads/G têtes KV partagées par G têtes de query chacune.",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S9-Q4",
+          "q": "Quel est l'avantage de MLA (Multi-head Latent Attention) utilisé par DeepSeek V2/V3 ?",
+          "options": [
+            "a) Il améliore la qualité du modèle de 10%",
+            "b) Il comprime le KV-cache d'un facteur 64× en stockant un vecteur latent de dimension 512 au lieu des K,V complets",
+            "c) Il élimine complètement le besoin de KV-cache",
+            "d) Il double la vitesse d'entraînement"
+          ],
+          "answer": "b",
+          "explanation": "MLA projette K et V dans un espace latent de dimension d_c=512, bien plus petit que les K,V complets (par ex., 128×128×2=32768 pour DeepSeek V2). Le cache ne stocke que ce vecteur latent, réduisant la mémoire du KV-cache de 64×. C'est essentiel pour les modèles avec très long contexte.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S9-Q5",
+          "q": "Pourquoi GQA (Grouped Query Attention) est-il préféré à MQA dans les modèles récents (Mixtral, Llama 2 70B) ?",
+          "options": [
+            "a) GQA offre un meilleur compromis qualité-efficacité que MQA : réduction significative du KV-cache avec une perte de qualité négligeable par rapport à MHA",
+            "b) GQA est plus rapide à entraîner que MQA",
+            "c) GQA utilise moins de mémoire que MQA",
+            "d) GQA n'a aucun avantage sur MQA"
+          ],
+          "answer": "a",
+          "explanation": "MQA (toutes les têtes partagent K,V) économise beaucoup de mémoire mais peut perdre 1-2% en qualité. MHA (chaque tête a son K,V) donne la meilleure qualité mais un gros KV-cache. GQA avec G=4 offre un équilibre : ~75% de réduction du KV-cache par rapport à MHA avec une perte <0.1% en qualité.",
+          "difficulty": "moyen"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s10",
+      "session": 10,
+      "title": "GPT-2 from scratch (100% TP)",
+      "hasPdf": false,
+      "pdfPath": null,
+      "hasTp": false,
+      "tpPath": null,
+      "hasExos": false,
+      "exosPath": null,
+      "hasQcm": false,
+      "qcmModule": null,
+      "questions": [],
+      "qcmCount": 0
+    },
+    {
+      "id": "s11",
+      "session": 11,
+      "title": "Mixture of Experts (MoE)",
+      "hasPdf": true,
+      "pdfPath": "cours/10-normalization-variants/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/10-moe/tp10.ipynb",
+      "hasExos": false,
+      "exosPath": null,
+      "hasQcm": true,
+      "qcmModule": "Séance 10 : Mixture of Experts",
+      "questions": [
+        {
+          "id": "S10-Q1",
+          "q": "Quel est le principe fondamental d'un bloc MoE (Mixture of Experts) ?",
+          "options": [
+            "a) Chaque token active tous les experts et les résultats sont moyennés",
+            "b) Un routeur sélectionne un sous-ensemble d'experts (FFN) par token, permettant d'avoir plus de paramètres total sans augmenter le coût de calcul",
+            "c) Les experts sont entraînés séquentiellement puis combinés",
+            "d) Les experts sont des modèles séparés exécutés en parallèle"
+          ],
+          "answer": "b",
+          "explanation": "Dans un bloc MoE, un routeur choisit les k meilleurs experts pour chaque token. Seuls ces k experts sont activés, donc le coût FLOP par token est ~k/E fois les paramètres totaux. Exemple : Mixtral 8x7B a 47B paramètres mais seulement 13B actifs par token (k=2, E=8).",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S10-Q2",
+          "q": "Quel est le problème principal du routage dans un MoE et comment est-il résolu ?",
+          "options": [
+            "a) Le routeur est trop lent — on utilise un routeur linéaire sans softmax",
+            "b) Le routeur apprend à toujours choisir les mêmes experts (load imbalance) — on ajoute une loss auxiliaire de load balancing",
+            "c) Le routeur ne converge pas — on utilise un algorithme génétique",
+            "d) Le routeur utilise trop de mémoire — on réduit le nombre d'experts"
+          ],
+          "answer": "b",
+          "explanation": "Sans régularisation, le routeur converge vers un état où 2-3 experts reçoivent 90% des tokens. La loss auxiliaire L_bal = α·E·Σ(f_i·P_i) pénalise le déséquilibre, où f_i est la fraction de tokens assignés à l'expert i et P_i la probabilité moyenne d'assignation. α est typiquement 10⁻².",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S10-Q3",
+          "q": "Qu'est-ce que le capacity factor dans un MoE et quel est son impact ?",
+          "options": [
+            "a) La taille maximale de chaque expert en paramètres",
+            "b) Le nombre d'experts total dans le modèle",
+            "c) Le ratio de capacité allouée à chaque expert : capacity = ceil(k·T/E·c). Si c est trop bas, des tokens sont dropped ; si trop haut, pas d'économie de calcul",
+            "d) La probabilité qu'un expert soit sélectionné"
+          ],
+          "answer": "c",
+          "explanation": "Le capacity factor c contrôle le nombre max de tokens qu'un expert peut traiter : capacité = ceil(k·T/E·c). Avec c=1.0, la capacité est exacte. c=1.25 laisse 25% de marge. Si un expert reçoit plus de tokens que sa capacité, les excédents sont dropped (passent par un résidu).",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S10-Q4",
+          "q": "Quelle innovation de DeepSeek V3 pour le load balancing évite le gradient parasite des loss auxiliaires ?",
+          "options": [
+            "a) DeepSeek V3 n'utilise pas de load balancing",
+            "b) Le Loss-Free Balancing ajuste un biais additif b_i aux scores du routeur avec une mise à jour en gradient signé, sans affecter la loss principale",
+            "c) DeepSeek V3 utilise un algorithme de routage déterministe",
+            "d) Le load balancing est fait manuellement"
+          ],
+          "answer": "b",
+          "explanation": "DeepSeek V3 utilise : g_{i,t} = softmax(s_{i,t} + b_i) puis top-K, avec b_i ← b_i + η·sign(c_i - c̄) où c_i est le nombre de tokens assignés à l'expert i. Ce biais est ajusté en dehors du gradient, ce qui évite le 'feedback loop' problématique de la loss auxiliaire.",
+          "difficulty": "difficile"
+        },
+        {
+          "id": "S10-Q5",
+          "q": "Dans Mixtral 8x7B, où se trouvent les blocs MoE et combien d'experts sont actifs par token ?",
+          "options": [
+            "a) Toutes les couches sont MoE avec 8 experts actifs par token",
+            "b) Les blocs MoE alternent avec des blocs denses toutes les 4 couches, avec 2 experts actifs par token (top-2)",
+            "c) Seule la première couche est MoE",
+            "d) Les 8 experts sont tous actifs mais leurs sorties sont pondérées"
+          ],
+          "answer": "b",
+          "explanation": "Mixtral 8x7B alterne blocs denses et blocs MoE toutes les 4 couches. Chaque bloc MoE a 8 experts, et le routeur top-2 sélectionne les 2 meilleurs pour chaque token. Les 6 autres experts sont inactifs (pas de calcul), ce qui donne le ratio paramètres totaux/actifs de 47B/13B.",
+          "difficulty": "facile"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s12",
+      "session": 12,
+      "title": "Scaling Laws",
+      "hasPdf": true,
+      "pdfPath": "cours/11-attention-efficace/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/11-scaling/tp11.ipynb",
+      "hasExos": false,
+      "exosPath": "exos/12-scaling/",
+      "hasQcm": true,
+      "qcmModule": "Séance 11 : Scaling Laws",
+      "questions": [
+        {
+          "id": "S11-Q1",
+          "q": "Quelle est la forme générale des lois de scaling des modèles de langage ?",
+          "options": [
+            "a) L(N,D) = A/N^α + B",
+            "b) L(N,D) ≈ E + A/N^α + B/D^β où N est le nombre de paramètres, D le nombre de tokens, E la loss irréductible",
+            "c) L(N,D) = exp(-αN - βD)",
+            "d) L(N,D) = log(N) / log(D)"
+          ],
+          "answer": "b",
+          "explanation": "La loss suit une loi de puissance à 3 termes : L(N,D) = E + A/N^α + B/D^β. Le terme E représente l'entropie du langage (loss minimale même avec données et paramètres infinis). Les exposants α et β sont typiquement ~0.076 et ~0.095 (Kaplan) ou ~0.5 (Chinchilla, notation différente).",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S11-Q2",
+          "q": "Quelle est la différence fondamentale entre les conclusions de Kaplan et al. (2020) et Chinchilla (Hoffmann et al., 2022) sur l'allocation optimale du compute ?",
+          "options": [
+            "a) Kaplan : N_opt ∝ C^0.73, D_opt ∝ C^0.27. Chinchilla : N_opt ∝ C^0.5, D_opt ∝ C^0.5",
+            "b) Kaplan et Chinchilla ont les mêmes conclusions",
+            "c) Kaplan : N_opt ∝ C^0.5. Chinchilla : N_opt ∝ C^0.73",
+            "d) Kaplan ne prédit que N_opt, pas D_opt"
+          ],
+          "answer": "a",
+          "explanation": "Kaplan prédisait que doubler le budget devait surtout augmenter les paramètres (×1.66) et moins les données (×1.20). Chinchilla a montré qu'il faut augmenter les deux proportionnellement (×1.41 chacun). Cette différence vient de méthodologie : Kaplan sous-estimait la data nécessaire car ses modèles étaient sous-entraînés.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S11-Q3",
+          "q": "Que signifie C = 6ND dans le contexte des lois de scaling ?",
+          "options": [
+            "a) C = mémoire nécessaire pour stocker le modèle",
+            "b) C = coût en FLOPs de l'entraînement, où N est le nombre de paramètres et D le nombre de tokens. 6 est le nombre de FLOPs par paramètre par token (2 pour le forward, 4 pour le backward)",
+            "c) C = coût en euros de l'entraînement",
+            "d) C = temps d'entraînement en heures"
+          ],
+          "answer": "b",
+          "explanation": "C = 6ND est la formule standard du compute d'entraînement : chaque paramètre nécessite ~2 FLOPs par token en forward (1 multiplication + 1 addition) et ~4 FLOPs en backward. Donc 6 FLOPs par paramètre par token. Pour un modèle 7B entraîné sur 2T tokens : C = 6 × 7e9 × 2e12 ≈ 8.4e22 FLOPs.",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S11-Q4",
+          "q": "Quel est le résultat principal de l'étude de Muennighoff et al. (2023) sur le data-constrained scaling ?",
+          "options": [
+            "a) On ne peut jamais réutiliser les mêmes données",
+            "b) Jusqu'à 4 epochs sur les mêmes données, la perte est minimale ; au-delà, le rendement décroît fortement",
+            "c) Les données peuvent être réutilisées indéfiniment sans perte",
+            "d) Il faut exactement 2 epochs pour des résultats optimaux"
+          ],
+          "answer": "b",
+          "explanation": "Muennighoff a montré que répéter les données jusqu'à 4 fois (4 epochs) donne une perte très faible par rapport à des données nouvelles. Au-delà de 4 epochs, le gain marginal devient négligeable. La recommandation : si la data est limitée, augmenter les paramètres plus que le ratio Chinchilla.",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S11-Q5",
+          "q": "Quel modèle a validé expérimentalement la loi de Chinchilla et quel était son ratio paramètres/tokens ?",
+          "options": [
+            "a) GPT-3 (175B, 300B tokens) — sous-entraîné selon Chinchilla",
+            "b) Chinchilla (70B, 1.4T tokens) — exactement au compute optimal avec 20 tokens par paramètre",
+            "c) Llama 1 (65B, 1.4T tokens) — 21.5 tokens par paramètre",
+            "d) Chinchilla (70B, 1.4T tokens) — validant N_opt = k·C^0.5 avec 20 tokens par paramètre"
+          ],
+          "answer": "d",
+          "explanation": "Chinchilla 70B entraîné sur 1.4T tokens (~20 tokens par paramètre) a surpassé Gopher (280B, 300B tokens) à compute égal. Le ratio ~20 tokens/paramètre est devenu la référence. Les modèles modernes (Llama 3: 405B/15T ≈ 37 tokens/paramètre) sont légèrement au-dessus du ratio Chinchilla.",
+          "difficulty": "moyen"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s13",
+      "session": 13,
+      "title": "Fine-tuning Efficace (LoRA, PEFT)",
+      "hasPdf": true,
+      "pdfPath": "cours/12-moe/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/12-lora/tp12.ipynb",
+      "hasExos": false,
+      "exosPath": null,
+      "hasQcm": true,
+      "qcmModule": "Séance 12 : Fine-tuning Efficace (LoRA, PEFT)",
+      "questions": [
+        {
+          "id": "S12-Q1",
+          "q": "Quel est le principe de LoRA (Low-Rank Adaptation) ?",
+          "options": [
+            "a) On gèle tous les poids du modèle et on ajoute une couche d'adaptation supplémentaire",
+            "b) On décompose la mise à jour des poids en un produit de deux matrices de bas rang : ΔW = B·A où B∈ℝ^{d_out×r}, A∈ℝ^{r×d_in}, r ≪ min(d_in, d_out)",
+            "c) On réduit la précision des poids en FP8",
+            "d) On supprime les couches les moins importantes"
+          ],
+          "answer": "b",
+          "explanation": "LoRA approxime la mise à jour complète ΔW (de rang d) par un produit de deux matrices de bas rang r. Pour d=4096, r=8 : seulement 2×8×4096 = 65536 paramètres au lieu de 4096² = 16.8M, soit 0.4% des paramètres. W' = W₀ + (α/r)·B·A où α contrôle l'échelle de la mise à jour.",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S12-Q2",
+          "q": "Pourquoi initialise-t-on B=0 et A avec une distribution aléatoire (Kaiming) dans LoRA ?",
+          "options": [
+            "a) Par hasard, les deux peuvent être initialisés de n'importe quelle façon",
+            "b) Pour que ΔW=0 au début de l'entraînement (le modèle pré-entraîné n'est pas modifié) et que l'apprentissage parte de zéro",
+            "c) Pour que ΔW soit maximal au début",
+            "d) Pour initialiser B et A avec des valeurs opposées"
+          ],
+          "answer": "b",
+          "explanation": "B=0 garantit que ΔW=BA=0 initialement, donc W' = W₀. Le fine-tuning part du modèle pré-entraîné sans altération. A est initialisé aléatoirement (Kaiming uniform) pour briser la symétrie dès que B commence à être mis à jour par le gradient. Si les deux étaient à zéro, le gradient resterait nul.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S12-Q3",
+          "q": "Où applique-t-on typiquement LoRA dans un Transformer et pourquoi ?",
+          "options": [
+            "a) Uniquement sur les embeddings",
+            "b) Sur les matrices de l'attention (W_q, W_k, W_v, W_o) car ce sont les paramètres les plus impactants pour l'adaptation à une nouvelle tâche",
+            "c) Uniquement sur les couches FFN",
+            "d) Sur toutes les couches, y compris LayerNorm"
+          ],
+          "answer": "b",
+          "explanation": "En pratique, LoRA est appliqué aux matrices de projection de l'attention (souvent W_q et W_v, parfois les 4). Les études empiriques montrent que cela capture la plupart du signal d'adaptation pour les tâches de fine-tuning. Les FFN et embeddings peuvent être laissés fixes avec une perte négligeable.",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S12-Q4",
+          "q": "Quelle est la différence entre LoRA et les Adapters (paramètres bottleneck) ?",
+          "options": [
+            "a) Les Adapters ajoutent des couches supplémentaires dans le réseau (bottleneck avec activation GELU) tandis que LoRA modifie les poids existants par une mise à jour additive de bas rang",
+            "b) LoRA et Adapters sont identiques",
+            "c) Les Adapters modifient les poids sans ajouter de paramètres",
+            "d) LoRA ajoute des couches et les Adapters modifient les poids"
+          ],
+          "answer": "a",
+          "explanation": "Les Adapters insèrent un bottleneck (down-projection + GELU + up-projection) après l'attention, ajoutant une profondeur au réseau. LoRA ne modifie pas l'architecture : il ajoute des poids parallèles aux matrices existantes (W' = W₀ + BA). LoRA est plus efficace en inférence (les poids BA peuvent être fusionnés dans W₀).",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S12-Q5",
+          "q": "Pourquoi LoRA est-il plus efficace en mémoire que le full fine-tuning lors de l'inférence ?",
+          "options": [
+            "a) LoRA réduit la taille du vocabulaire",
+            "b) Les poids LoRA BA peuvent être fusionnés dans W₀ (W_final = W₀ + (α/r)·BA), ne nécessitant aucun surcoût mémoire ni ralentissement à l'inférence",
+            "c) LoRA utilise la quantification",
+            "d) LoRA n'est pas plus efficace que le full fine-tuning en inférence"
+          ],
+          "answer": "b",
+          "explanation": "Contrairement aux Adapters qui ajoutent des couches, LoRA est fusionnable : on calcule W_fusionné = W₀ + (α/r)·BA une fois pour toutes. L'inférence utilise exactement le même nombre de paramètres et la même architecture que le modèle original. Aucun surcoût en mémoire ou en vitesse.",
+          "difficulty": "facile"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s14",
+      "session": 14,
+      "title": "Instruction Tuning",
+      "hasPdf": true,
+      "pdfPath": "cours/13-peft/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/13-instruction-tuning/tp13.ipynb",
+      "hasExos": false,
+      "exosPath": null,
+      "hasQcm": true,
+      "qcmModule": "Séance 13 : Instruction Tuning",
+      "questions": [
+        {
+          "id": "S13-Q1",
+          "q": "Quel est l'objectif de l'instruction tuning ?",
+          "options": [
+            "a) Réduire la taille du modèle",
+            "b) Transformer un modèle de base (qui complète du texte) en un assistant qui suit des instructions, en fine-tunant sur des paires (instruction, réponse)",
+            "c) Accélérer l'inférence du modèle",
+            "d) Ajouter des connaissances spécialisées au modèle"
+          ],
+          "answer": "b",
+          "explanation": "Un modèle pré-entraîné (base model) sait compléter du texte mais ne suit pas les instructions : il répond 'Bonjour, je suis...' à 'Dis bonjour'. L'instruction tuning fine-tune sur des datasets contenant des instructions et des réponses désirées, alignant le comportement du modèle avec l'intention humaine.",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S13-Q2",
+          "q": "Quel résultat clé de l'article LIMA (Zhou et al., 2023) remet en question l'approche 'more data is better' ?",
+          "options": [
+            "a) Plus de données améliore toujours le modèle",
+            "b) 1000 instructions de haute qualité soigneusement sélectionnées peuvent égaler la performance de 50K instructions bruitées",
+            "c) Les données synthétiques sont inutiles",
+            "d) Il faut au moins 1M d'instructions"
+          ],
+          "answer": "b",
+          "explanation": "LIMA a montré qu'avec seulement 1000 exemples de très haute qualité (curated), un modèle fine-tuné pouvait atteindre une performance proche de GPT-3.5. Cela suggère que la qualité des instructions est plus importante que la quantité. Le résultat a été nuancé depuis : les données synthétiques et diverses améliorent la robustesse.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S13-Q3",
+          "q": "Dans l'entraînement par instruction tuning, comment calcule-t-on la loss ?",
+          "options": [
+            "a) Sur tous les tokens de la conversation (prompt + réponse)",
+            "b) Uniquement sur les tokens de la réponse, en masquant la loss sur les tokens du prompt et des tours précédents",
+            "c) Uniquement sur les tokens du prompt",
+            "d) Sur une couche de classification séparée"
+          ],
+          "answer": "b",
+          "explanation": "La loss est calculée uniquement sur les tokens que le modèle doit apprendre à générer : la réponse de l'assistant (et les tours suivants). Les tokens du prompt (instruction, contexte, historique) sont masqués car ils sont donnés en entrée. Cela évite au modèle d'apprendre à 'prédire' le prompt.",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S13-Q4",
+          "q": "Pourquoi utilise-t-on le left-padding plutôt que le right-padding dans un batch de conversations ?",
+          "options": [
+            "a) Par habitude",
+            "b) Parce que le left-padding aligne les tokens de prédiction à droite, permettant un calcul parallèle efficace des loss sur des séquences de longueurs différentes",
+            "c) Le right-padding est équivalent",
+            "d) Parce que c'est plus simple à implémenter"
+          ],
+          "answer": "b",
+          "explanation": "Dans un batch de conversations de différentes longueurs, on pad 'par la gauche' (left-pad) pour que les tokens à prédire (la fin de chaque séquence) soient alignés à droite. Avec right-pad, les positions de padding seraient à des index différents dans chaque séquence, empêchant le calcul batché.",
+          "difficulty": "difficile"
+        },
+        {
+          "id": "S13-Q5",
+          "q": "Pourquoi la perplexité (loss d'évaluation) n'est-elle pas suffisante pour évaluer un modèle fine-tuné par instruction ?",
+          "options": [
+            "a) Parce que la perplexité est trop facile à calculer",
+            "b) Parce qu'un modèle avec une bonne perplexité peut encore générer des réponses non utiles, non alignées, ou incorrectes. La perplexité ne mesure pas la qualité subjective de la réponse",
+            "c) Parce que la perplexité n'est pas standardisée",
+            "d) Parce que la perplexité n'est pas corrélée avec la qualité"
+          ],
+          "answer": "b",
+          "explanation": "La perplexité mesure la probabilité des tokens mais ne capture pas la qualité sémantique : un modèle peut avoir une perplexité de 5.0 mais générer des hallucinations ou des réponses toxiques. C'est pourquoi on utilise des benchmarks comme MT-Bench (GPT-4 comme juge) ou Chatbot Arena (vote humain pairwise).",
+          "difficulty": "facile"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s15",
+      "session": 15,
+      "title": "Alignment (RLHF, DPO)",
+      "hasPdf": true,
+      "pdfPath": "cours/14-instruction-tuning/main.pdf",
+      "hasTp": true,
+      "tpPath": "tp/14-dpo/tp14.ipynb",
+      "hasExos": false,
+      "exosPath": null,
+      "hasQcm": true,
+      "qcmModule": "Séance 14 : Alignment (RLHF, DPO)",
+      "questions": [
+        {
+          "id": "S14-Q1",
+          "q": "Quels sont les trois objectifs HHH (Helpful-Honest-Harmless) de l'alignment ?",
+          "options": [
+            "a) Rapide, Précis, Efficace",
+            "b) Utile (réponses correctes), Honnête (reconnaître l'ignorance), Inoffensif (pas de contenu dangereux)",
+            "c) Grand, Rapide, Puissant",
+            "d) Clair, Concis, Complet"
+          ],
+          "answer": "b",
+          "explanation": "Les critères HHH définissent un assistant aligné : Helpful (utile — répond correctement et complètement), Honest (honnête — dit 'je ne sais pas' plutôt que d'halluciner), Harmless (inoffensif — refuse de générer du contenu dangereux, biaisé ou toxique). Ces trois objectifs sont parfois en tension (ex. : être très utile peut nécessiter de prendre des risques).",
+          "difficulty": "facile"
+        },
+        {
+          "id": "S14-Q2",
+          "q": "Quel est le pipeline complet du RLHF (Reinforcement Learning from Human Feedback) ?",
+          "options": [
+            "a) SFT → PPO → Reward Modeling",
+            "b) Reward Modeling → SFT → PPO",
+            "c) SFT → Reward Modeling → PPO (optimisation RL avec KL penalty)",
+            "d) PPO → SFT → Reward Modeling"
+          ],
+          "answer": "c",
+          "explanation": "Le RLHF a 3 étapes : (1) SFT : fine-tuning supervisé sur instructions de qualité. (2) Reward Modeling : entraîner un modèle de récompense à partir de comparaisons humaines (x, y_w, y_l) avec loss L_R = -E[log σ(r_φ(x,y_w) - r_φ(x,y_l))]. (3) PPO : optimiser la politique π_θ avec r_φ comme récompense et un terme KL(π_θ||π_ref) pour éviter le reward hacking.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S14-Q3",
+          "q": "Quel est le principal avantage de DPO (Direct Preference Optimization) par rapport au RLHF classique ?",
+          "options": [
+            "a) DPO ne nécessite pas de données de préférences humaines",
+            "b) DPO élimine le besoin d'un modèle de récompense explicite et de l'optimisation PPO, en optimisant directement la politique sur les paires de préférences via une simple loss",
+            "c) DPO est moins performant que RLHF",
+            "d) DPO nécessite 3 modèles distincts comme RLHF"
+          ],
+          "answer": "b",
+          "explanation": "DPO reformule l'objectif RLHF sans modèle de récompense : L_DPO = -E[log σ(β·log(π_θ(y_w|x)/π_ref(y_w|x)) - β·log(π_θ(y_l|x)/π_ref(y_l|x)))]. Cela évite l'instabilité du PPO et les 3 modèles (SFT + Reward + Policy). DPO nécessite seulement 2 modèles (π_ref et π_θ) et une loss standard.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S14-Q4",
+          "q": "Quel est le rôle du paramètre β dans DPO ?",
+          "options": [
+            "a) β contrôle le learning rate",
+            "b) β contrôle le trade-off entre l'optimisation des préférences et la régularisation KL. Plus β est grand, plus le modèle reste proche du modèle de référence",
+            "c) β est le taux de dropout",
+            "d) β contrôle la température d'échantillonnage"
+          ],
+          "answer": "b",
+          "explanation": "Dans DPO, β est l'équivalent du coefficient KL penalty dans RLHF. Un β grand force π_θ à rester proche de π_ref (moins d'adaptation, plus de régularisation). Un β petit permet plus de déviation mais risque l'overfitting sur les préférences. La valeur typique est β ≈ 0.1-0.5.",
+          "difficulty": "moyen"
+        },
+        {
+          "id": "S14-Q5",
+          "q": "Comment KTO (Kahneman-Tversky Optimization) diffère-t-il de DPO ?",
+          "options": [
+            "a) KTO ne fonctionne qu'avec des données synthétiques",
+            "b) KTO ne nécessite pas de paires de préférences (y_w, y_l) — chaque exemple est noté individuellement comme bon ou mauvais, utilisant la théorie des perspectives de Kahneman-Tversky",
+            "c) KTO est identique à DPO",
+            "d) KTO nécessite 3 modèles"
+          ],
+          "answer": "b",
+          "explanation": "Alors que DPO et RLHF nécessitent des paires (y_w préféré à y_l) pour chaque prompt, KTO utilise des exemples individuels avec un label binaire (bon/mauvais). Cela permet d'utiliser des données de préférences plus facilement collectables (thumbs up/down) sans appariement explicite.",
+          "difficulty": "difficile"
+        }
+      ],
+      "qcmCount": 5
+    },
+    {
+      "id": "s16",
+      "session": 16,
+      "title": "Projet Final",
+      "hasPdf": true,
+      "pdfPath": "cours/15-projet-final/main.pdf",
+      "hasTp": false,
+      "tpPath": null,
+      "hasExos": false,
+      "exosPath": null,
+      "hasQcm": false,
+      "qcmModule": null,
+      "questions": [],
+      "qcmCount": 0
+    }
+  ],
+  "blocks": [
+    {
+      "label": "Bloc I — Fondations",
+      "sessionStart": 1,
+      "sessionEnd": 4
+    },
+    {
+      "label": "Bloc Maths",
+      "sessionStart": 5,
+      "sessionEnd": 5
+    },
+    {
+      "label": "Bloc II — Architectures modernes",
+      "sessionStart": 6,
+      "sessionEnd": 9
+    },
+    {
+      "label": "Bloc III — Efficacité & Scaling",
+      "sessionStart": 10,
+      "sessionEnd": 12
+    },
+    {
+      "label": "Bloc IV — Pratique & Alignment",
+      "sessionStart": 13,
+      "sessionEnd": 15
+    },
+    {
+      "label": "Bloc V — Projet",
+      "sessionStart": 16,
+      "sessionEnd": 16
+    }
+  ],
+  "totalQcmQuestions": 70,
+  "totalCourses": 16
+}
